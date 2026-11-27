@@ -33,6 +33,13 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   compress: true,
+  async rewrites() {
+    // Keep browser requests and HttpOnly session cookies on the web app's origin.
+    const apiHost = process.env.API_INTERNAL_HOSTPORT;
+    return apiHost
+      ? [{ source: "/api-proxy/:path*", destination: `http://${apiHost}/:path*` }]
+      : [];
+  },
   images: {
     remotePatterns: [
       apiImagePattern,

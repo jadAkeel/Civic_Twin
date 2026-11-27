@@ -185,6 +185,8 @@ docker compose -f infra/docker-compose.yml up --build
 For the hardened deployment profile and its required environment contract, see
 `docs/PRODUCTION_READINESS.md` and `infra/docker-compose.prod.yml`.
 
+For managed hosting on Render, see `docs/RENDER_DEPLOYMENT.md` and `render.yaml`.
+
 Run only the database:
 
 ```bash

@@ -57,6 +57,22 @@ def test_production_settings_accept_explicit_secure_values() -> None:
     assert production_settings().is_production is True
 
 
+@pytest.mark.parametrize("scheme", ["postgres", "postgresql", "postgresql+psycopg"])
+def test_managed_postgres_urls_use_installed_driver(scheme: str) -> None:
+    configured = production_settings(
+        database_url=f"{scheme}://citymind:p%40ss%25word@db:5432/citymind?sslmode=require"
+    )
+    assert configured.database_url == (
+        "postgresql+psycopg://citymind:p%40ss%25word@db:5432/citymind?sslmode=require"
+    )
+
+
+@pytest.mark.parametrize("scheme", ["postgres", "postgresql"])
+def test_managed_postgres_urls_still_reject_local_production_database(scheme: str) -> None:
+    with pytest.raises(ValidationError, match="DATABASE_URL"):
+        production_settings(database_url=f"{scheme}://citymind:password@localhost:5432/citymind")
+
+
 def test_openai_provider_requires_server_side_key() -> None:
     with pytest.raises(ValidationError, match="OPENAI_API_KEY"):
         production_settings(ai_provider="openai")

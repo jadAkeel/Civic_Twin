@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 function apiOrigin(): string {
+  if (process.env.NEXT_PUBLIC_API_URL?.startsWith("/")) return "'self'";
   try {
     return new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8100").origin;
   } catch {
