@@ -1,4 +1,4 @@
-# Apply only after approving compute costs and configuring the account-email relay.
+# Free Render compute with an isolated external PostgreSQL/PostGIS database.
 projects:
   - name: CityMind Tripoli
     environments:
@@ -20,11 +20,11 @@ projects:
                 value: '1'
               - key: NEXT_PUBLIC_API_URL
                 value: /api-proxy
-              - key: API_INTERNAL_HOSTPORT
+              - key: API_PROXY_URL
                 fromService:
                   type: web
                   name: citymind-tripoli-api
-                  property: hostport
+                  envVarKey: RENDER_EXTERNAL_URL
               - key: NEXT_PUBLIC_DATA_CONTROLLER_NAME
                 sync: false
               - key: NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL
@@ -34,10 +34,16 @@ projects:
             name: citymind-tripoli-api
             runtime: docker
             region: frankfurt
-            plan: starter
+            plan: free
             dockerfilePath: ./apps/api/Dockerfile
             dockerContext: .
-            preDeployCommand: alembic upgrade head && python -m app.seed.load_seed --if-empty
+            # Free services have no pre-deploy step; initialize before accepting traffic.
+            dockerCommand: >-
+              sh -c 'alembic upgrade head &&
+              python -m app.seed.load_seed --if-empty &&
+              exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+              --proxy-headers --forwarded-allow-ips 127.0.0.1
+              --no-access-log --timeout-graceful-shutdown 20'
             healthCheckPath: /ready
             autoDeployTrigger: 'off'
             envVars:
@@ -50,9 +56,7 @@ projects:
               - key: API_WORKERS
                 value: '1'
               - key: DATABASE_URL
-                fromDatabase:
-                  name: citymind-tripoli-db
-                  property: connectionString
+                sync: false
               - key: DATABASE_READINESS_REQUIRED
                 value: 'true'
               - key: OPERATIONAL_PERSISTENCE_BACKEND
@@ -92,7 +96,7 @@ projects:
               - key: SMTP_HOST
                 sync: false
               - key: SMTP_PORT
-                value: '587'
+                value: '2525'
               - key: SMTP_SECURITY
                 value: starttls
               - key: SMTP_USERNAME
@@ -101,13 +105,3 @@ projects:
                 sync: false
               - key: AI_PROVIDER
                 value: local_rag
-
-        databases:
-          - name: citymind-tripoli-db
-            region: frankfurt
-            plan: basic-256mb
-            postgresMajorVersion: '16'
-            databaseName: citymind
-            user: citymind
-            diskSizeGB: 1
-            ipAllowList: []

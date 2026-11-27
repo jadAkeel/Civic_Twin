@@ -35,9 +35,9 @@ const nextConfig = {
   compress: true,
   async rewrites() {
     // Keep browser requests and HttpOnly session cookies on the web app's origin.
-    const apiHost = process.env.API_INTERNAL_HOSTPORT;
-    return apiHost
-      ? [{ source: "/api-proxy/:path*", destination: `http://${apiHost}/:path*` }]
+    const apiURL = process.env.API_PROXY_URL?.replace(/\/$/, "");
+    return apiURL
+      ? [{ source: "/api-proxy/:path*", destination: `${apiURL}/:path*` }]
       : [];
   },
   images: {
