@@ -4,6 +4,27 @@ The current hosting decision is Render only, free plans, and no Neon. There is
 no verified public CityMind deployment yet. Do not treat this blueprint or a
 successful validation as evidence that the application is live.
 
+## Provisioning status — 10 December 2026
+
+Verified the dedicated, owner-controlled CityMind workspace, separate from
+the HR Recruiter Assistant workspace. Created only the following resource:
+
+| Resource | Verified state |
+| --- | --- |
+| `citymind-tripoli-db` | Free PostgreSQL 16 in Frankfurt; `available` |
+| Expiry | 9 January 2027 at 15:13 UTC; not automatically renewed |
+| External access | Restricted to loopback CIDR `127.0.0.1/32`; application connections will use Render's internal network |
+
+The CLI creation path uses the restrictive loopback allow-list in place of the
+blueprint's empty external allow-list. No external database access is needed by
+the planned API. No credentials are stored in this document.
+
+The API and web services have not been created. PostGIS extension activation,
+migrations, seed loading and all live application checks remain pending. A
+working SMTP relay and verified sender must be configured before production
+account flows can be tested. The database being available does not prove that
+the application schema or public demo is ready.
+
 ## Resources and limits
 
 `render.yaml` defines one project in Frankfurt with two Free web services
@@ -11,8 +32,8 @@ successful validation as evidence that the application is live.
 the existing migration. No paid service, add-on or upgrade is authorized.
 
 Use a verified owner-controlled workspace with an unused Free Postgres slot.
-The currently connected workspace's slot belongs to HR Recruiter Assistant;
-do not replace, reset or share that database to deploy CityMind.
+The original HR Recruiter Assistant workspace's slot belongs to that project.
+Do not replace, reset or share its database to deploy CityMind.
 
 - Free web services sleep after 15 minutes idle and can take about a minute to
   wake. Both services share the workspace's 750 monthly instance hours.
