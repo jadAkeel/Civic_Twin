@@ -54,10 +54,19 @@ preserved. This work uses a separate attached Git worktree.
 | Occupied-port regression | Startup refused; the pre-existing test listener remained bound |
 | Git whitespace check | Passed |
 
-The PostGIS, browser and container checks must be verified on this candidate in
-GitHub Actions before release. Existing historical green jobs do not establish
-that the new candidate passes. The previous main CI failure was its dependency
-audit; the other four jobs had passed at that older revision.
+Candidate `17d7977` passed all five GitHub Actions jobs:
+[run 48570919026](https://github.com/jadAkeel/Civic_Twin/actions/runs/48570919026).
+The run passed 196 API tests, all six dedicated PostGIS tests, three API-client
+regressions and 31 browser tests. It applied migrations and verified their
+rollback/reapply path, built both container images, and passed the full dependency
+audit. Both the database-service cleanup and explicit web-container cleanup
+steps succeeded. Browser tests use mocked APIs, not a public deployment.
+
+The first candidate run passed the API, PostGIS, audit and image jobs but could
+not install Playwright 1.55.1 on GitHub's Ubuntu 26.04 runner. Updated to verified
+current Playwright 1.65.2 and current pinned GitHub actions; the complete rerun
+above passed. No test was disabled or weakened. This later documentation-only
+update records the already verified application revision.
 
 The in-app browser became unavailable before the local interactive walkthrough.
 Local API/web processes started for that check were stopped immediately after
@@ -74,7 +83,7 @@ session and workspace have not been verified. The user has no ready SMTP relay.
 Production verification and password reset therefore cannot yet be validated.
 No new account, paid resource, database or live service was created in this pass.
 
-Next steps: finish candidate CI, review its diff, obtain the Civic Twin merge and
+Next steps: review the verified candidate diff, obtain the Civic Twin merge and
 deployment approval, verify the intended second Render account, and configure
 an authorized Free SMTP relay before live testing. Free Postgres expires after
 30 days and does not renew; this remains an operational constraint.
