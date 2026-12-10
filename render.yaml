@@ -1,8 +1,16 @@
-# Free Render compute with an isolated external PostgreSQL/PostGIS database.
+# Free preview services in a workspace with an unused Free Postgres slot.
 projects:
   - name: CityMind Tripoli
     environments:
       - name: Production
+        databases:
+          - name: citymind-tripoli-db
+            plan: free
+            region: frankfurt
+            databaseName: citymind
+            user: citymind
+            postgresMajorVersion: '16'
+            ipAllowList: []
         services:
           - type: web
             name: citymind-tripoli-web
@@ -15,7 +23,7 @@ projects:
             autoDeployTrigger: 'off'
             envVars:
               - key: NODE_VERSION
-                value: '22'
+                value: '24'
               - key: NEXT_TELEMETRY_DISABLED
                 value: '1'
               - key: NEXT_PUBLIC_API_URL
@@ -56,7 +64,9 @@ projects:
               - key: API_WORKERS
                 value: '1'
               - key: DATABASE_URL
-                sync: false
+                fromDatabase:
+                  name: citymind-tripoli-db
+                  property: connectionString
               - key: DATABASE_READINESS_REQUIRED
                 value: 'true'
               - key: OPERATIONAL_PERSISTENCE_BACKEND

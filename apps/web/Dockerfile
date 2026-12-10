@@ -1,9 +1,9 @@
-FROM node:20-alpine AS deps
+FROM node:24-alpine AS deps
 
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 
-RUN corepack enable
+RUN npm install --global corepack@0.34.5 && corepack enable
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json ./apps/web/package.json
@@ -29,7 +29,7 @@ COPY packages/shared ./packages/shared
 RUN pnpm --filter @citymind/web build
 
 
-FROM node:20-alpine AS runtime
+FROM node:24-alpine AS runtime
 
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

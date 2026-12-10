@@ -2,13 +2,13 @@
 
 - The bundled Tripoli seed is approximate demo data, not official municipal GIS or a production system of record.
 - PostgreSQL/PostGIS is the required production backend; local/test mode intentionally keeps bounded in-memory stores for fast development.
-- Browser sessions use Secure HttpOnly cookies in production with sliding expiry and durable token-version revocation, but MFA, self-service account recovery, SSO, and full multi-organization tenancy are not implemented. Password resets are done by an owner from the admin page.
+- Browser sessions use Secure HttpOnly cookies in production with sliding expiry and durable token-version revocation, but MFA, SSO and full multi-organization tenancy are not implemented. Self-service verification and password reset are implemented and require working SMTP; owners can also reset staff passwords.
 - The assistant is grounded in local CityMind evidence. Google Gemini (`AI_PROVIDER=gemini`) and OpenAI (`AI_PROVIDER=openai`) are optional and only rephrase retrieved evidence once a server-side key is configured. Local retrieval remains lexical rather than embedding/vector based.
 - Predictions are transparent, uncalibrated rules and are not official alerts or ML forecasts.
 - Scenario Simulator v2 is an uncalibrated planning model. SUMO and MATSim adapters report `not_configured` and do not run external binaries.
 - Mobility uses the CityMind/PostGIS graph but has no live traffic or official routing provider; it is not navigation guidance.
 - Citizen photo storage and automated image analysis are disabled. Only validated metadata and a browser-local preview are supported.
-- GIS, notifications, SMS/email/webhooks, agency dispatch, live traffic, object storage, and 3D tile services require external credentials/data and remain `not_configured`.
+- GIS, operational notifications, SMS/webhooks, agency dispatch, live traffic, object storage and 3D tile services remain `not_configured`. Account email is a separate SMTP-backed capability.
 - Production operation still requires authoritative data governance, backups, observability/alerting, retention policy, accessibility validation, penetration testing, and municipal approval.
 - Next standalone output is enabled explicitly with `NEXT_OUTPUT=standalone` (set in the web Dockerfile); local builds use the default output.
 - Audit events and rate-limit history are kept indefinitely except for automatic sweeping of expired rate-limit buckets; an audit retention period must be set by the municipality's data-governance policy.

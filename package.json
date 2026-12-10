@@ -18,12 +18,13 @@
     "docker:down": "docker compose -f infra/docker-compose.yml down"
   },
   "devDependencies": {
-    "turbo": "2.3.3"
+    "turbo": "2.9.14"
   },
   "pnpm": {
     "overrides": {
       "postcss@<8.5.28": "8.5.28",
-      "sharp@<0.35.4": "0.35.4",
+      "sharp@<0.35.5": "0.35.5",
+      "source-map-js@<1.2.2": "1.2.2",
       "nanoid@<3.3.19": "3.3.19"
     }
   }

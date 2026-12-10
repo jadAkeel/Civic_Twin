@@ -179,9 +179,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [hasLoadedSession, isAuthRoute, isPublicStandaloneRoute, pathname, router, session, sessionExpired]);
 
   useEffect(() => {
-    if (!hasLoadedSession || !session || isAuthRoute || !isAgencyPortal || pathname.startsWith("/admin")) return;
+    if (!hasLoadedSession || !session || isAuthRoute || isPublicStandaloneRoute || !isAgencyPortal || pathname.startsWith("/admin")) return;
     router.replace("/admin");
-  }, [hasLoadedSession, isAgencyPortal, isAuthRoute, pathname, router, session]);
+  }, [hasLoadedSession, isAgencyPortal, isAuthRoute, isPublicStandaloneRoute, pathname, router, session]);
 
   useEffect(() => {
     if (

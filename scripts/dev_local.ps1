@@ -17,39 +17,6 @@ function Test-ListeningPort {
   return [bool](Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
 }
 
-function Stop-PortOwner {
-  param(
-    [int]$Port,
-    [string]$Label
-  )
-
-  $connections = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
-  $processIds = @($connections | Select-Object -ExpandProperty OwningProcess -Unique)
-
-  foreach ($processId in $processIds) {
-    if ($processId -le 0 -or $processId -eq $PID) {
-      throw "Port $Port is held by process $processId and cannot be stopped safely."
-    }
-
-    $process = Get-Process -Id $processId -ErrorAction SilentlyContinue
-    if ($null -eq $process) {
-      continue
-    }
-
-    Write-Output "Stopping $Label port $Port owner: PID $processId ($($process.ProcessName))"
-    Stop-Process -Id $processId -Force -ErrorAction Stop
-  }
-
-  for ($attempt = 1; $attempt -le 20; $attempt++) {
-    if (-not (Test-ListeningPort -Port $Port)) {
-      return
-    }
-    Start-Sleep -Milliseconds 250
-  }
-
-  throw "Port $Port is still busy after stopping its owner process."
-}
-
 function Test-CityMindApi {
   param([int]$Port)
 
@@ -119,16 +86,17 @@ function Start-CityMindWeb {
 }
 
 if (Test-ListeningPort -Port $PreferredApiPort) {
-  Stop-PortOwner -Port $PreferredApiPort -Label "API"
+  throw "API port $PreferredApiPort is already in use. Choose -PreferredApiPort; no existing process was stopped."
+}
+
+if (Test-ListeningPort -Port $PreferredWebPort) {
+  throw "Web port $PreferredWebPort is already in use. Choose -WebPorts; no existing process was stopped."
 }
 
 $apiPort = $PreferredApiPort
 Write-Output "Starting CityMind API on http://127.0.0.1:$apiPort"
 Start-CityMindApi -Port $apiPort
 
-if (Test-ListeningPort -Port $PreferredWebPort) {
-  Stop-PortOwner -Port $PreferredWebPort -Label "web"
-}
 
 $webPort = $PreferredWebPort
 Write-Output "Starting CityMind web on http://127.0.0.1:$webPort"

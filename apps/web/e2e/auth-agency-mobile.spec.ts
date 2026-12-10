@@ -32,3 +32,17 @@ test("agency mobile portals keep filtered report details and map markers usable"
 
   consoleWatcher.assertNoErrors();
 });
+
+test("signed-in agency staff can open public privacy and account recovery pages", async ({ page }) => {
+  await mockAgencySession(page, "police");
+  await loginAgency(page, "police.demo@citymind.local");
+  await expect(page.getByText("E2E traffic security incident")).toBeVisible();
+
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { name: "سياسة الخصوصية", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/privacy$/);
+
+  await page.goto("/forgot-password");
+  await expect(page.getByRole("heading", { name: "نسيت كلمة المرور", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/forgot-password$/);
+});

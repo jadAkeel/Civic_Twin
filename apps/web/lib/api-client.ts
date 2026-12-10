@@ -414,13 +414,12 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const csrfToken = method === "GET" ? null : storedCsrfToken();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? REQUEST_TIMEOUT_MS);
-  if (options.signal) {
-    options.signal.addEventListener("abort", () => controller.abort(), { once: true });
-  }
+  const abort = () => controller.abort();
+  if (options.signal?.aborted) abort();
+  else options.signal?.addEventListener("abort", abort, { once: true });
 
-  let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers: {
         "Content-Type": "application/json",
@@ -432,7 +431,30 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
       credentials: "include",
       signal: controller.signal,
     });
+
+    if (!response.ok) {
+      // A failed login is a normal 401; only expire a previously stored session.
+      if (response.status === 401 && typeof window !== "undefined" && hadStoredSession()) {
+        try {
+          window.localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+        } catch {
+          // Storage unavailable; the events below still reset the shell.
+        }
+        window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED_EVENT));
+        window.dispatchEvent(new Event("citymind.authSessionChanged"));
+      }
+      const errorPayload = (await response.json().catch((cause: unknown) => {
+        if (controller.signal.aborted) throw cause;
+        return null;
+      })) as { detail?: string } | null;
+      throw new ApiClientError(errorPayload?.detail ?? `CityMind API request failed for ${path}`, response.status);
+    }
+
+    if (response.status === 204) return undefined as T;
+    // Headers can arrive before a stalled body; keep the deadline until JSON finishes.
+    return (await response.json()) as T;
   } catch (cause) {
+    if (cause instanceof ApiClientError) throw cause;
     // Network failure, DNS failure, CORS rejection or timeout. Status 0 lets callers
     // tell "service unreachable" apart from a real HTTP error.
     throw new ApiClientError(
@@ -444,26 +466,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     );
   } finally {
     clearTimeout(timeout);
+    options.signal?.removeEventListener("abort", abort);
   }
-
-  if (!response.ok) {
-    // Only a 401 on a request made while signed in means the session ended; a wrong
-    // password on the login form is a normal 401 and must not look like an expiry.
-    if (response.status === 401 && typeof window !== "undefined" && hadStoredSession()) {
-      try {
-        window.localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
-      } catch {
-        // Storage unavailable; the events below still reset the shell.
-      }
-      window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED_EVENT));
-      window.dispatchEvent(new Event("citymind.authSessionChanged"));
-    }
-    const errorPayload = (await response.json().catch(() => null)) as { detail?: string } | null;
-    throw new ApiClientError(errorPayload?.detail ?? `CityMind API request failed for ${path}`, response.status);
-  }
-
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
 }
 
 function toSmartReport(report: SmartReportApi): SmartReport {

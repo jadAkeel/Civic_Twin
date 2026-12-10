@@ -1,85 +1,73 @@
-# Free Render deployment
+# Render free preview
 
-`render.yaml` defines a separate CityMind project in Frankfurt with two **Free**
-web services: Next.js and the existing API Docker image. The user requires free
-hosting. No paid resources, upgrades, add-ons or payment method are authorized.
+The current hosting decision is Render only, free plans, and no Neon. There is
+no verified public CityMind deployment yet. Do not treat this blueprint or a
+successful validation as evidence that the application is live.
 
-Use a separate **Neon Free PostgreSQL/PostGIS** project through `DATABASE_URL`.
-The Render workspace already has its only free Postgres slot in use by another
-project; leave it intact. Render Free Postgres also expires after 30 days.
-Neon Free supports PostGIS and has no trial expiry or credit-card requirement,
-within its resource quotas.
+## Resources and limits
 
-References: [Render free limits](https://render.com/docs/free),
-[Neon Free](https://neon.com/pricing),
-[Neon PostGIS](https://neon.com/docs/extensions/postgis), and
-[SMTP port 2525](https://help.brevo.com/hc/en-us/articles/10905415650322-Which-SMTP-port-should-I-use-Port-587-465-or-2525).
+`render.yaml` defines one project in Frankfurt with two Free web services
+(Next.js and FastAPI) and one Free PostgreSQL 16 database. PostGIS is enabled by
+the existing migration. No paid service, add-on or upgrade is authorized.
 
-## Free plan constraints
+Use a verified owner-controlled workspace with an unused Free Postgres slot.
+The currently connected workspace's slot belongs to HR Recruiter Assistant;
+do not replace, reset or share that database to deploy CityMind.
 
-- Both Render services sleep after 15 minutes without traffic and share the
-  workspace's 750 free hours each month with other free apps. Initial requests
-  can take longer. Do not add keep-alive requests.
-- Free Render services cannot receive private-network traffic. The frontend
-  proxies to the API's public HTTPS URL so browser session cookies remain
-  first-party without relying on private-network ingress.
-- Free services have no pre-deploy command. The API startup command migrates and
-  runs the guarded `--if-empty` baseline seed before starting Uvicorn, including
-  when waking from sleep. It does not overwrite a populated database.
-- Free compute blocks SMTP ports 25, 465 and 587. Use a free mail relay supporting
-  STARTTLS on **2525**, such as Brevo. Email verification and production safety
-  validation remain enabled.
-- Keep Neon and the mail provider on Free plans within their quotas. Exhausting
-  free quotas may interrupt service; no paid fallback is authorized.
+- Free web services sleep after 15 minutes idle and can take about a minute to
+  wake. Both services share the workspace's 750 monthly instance hours.
+- Free PostgreSQL expires 30 days after creation and does not renew. A Render-only
+  free preview therefore needs an explicitly managed replacement/reset or data
+  transfer before expiry. No permanent availability guarantee is possible.
+- Local files disappear on restart or sleep. Keep PostgreSQL persistence enabled;
+  do not substitute a local SQLite file or in-memory mode for deployed data.
+- The frontend proxies to the API's public HTTPS URL. Free services can send
+  private-network requests to their database but cannot receive them.
+- SMTP ports 25, 465 and 587 are blocked. A working free SMTP relay on port 2525
+  is required for verification and password-reset emails.
+- Do not add scheduled keep-alive traffic. The health workflow is manual.
+
+Sources: [Render free services](https://render.com/docs/free),
+[PostgreSQL extensions](https://render.com/docs/postgresql-extensions),
+[Blueprint reference](https://render.com/docs/blueprint-spec).
 
 ## Configuration
 
-Supply credentials through Render Environment settings, never Git or logs.
+The blueprint wires the database connection to the API and uses the installed
+psycopg 3 driver. Its startup command runs migrations and the guarded
+`--if-empty` seed before accepting traffic. Automatic service deployment is off.
+The browser uses `/api-proxy`, keeping HttpOnly session cookies first-party.
 
-| Service | Variable | Value |
+Supply these values in Render, never in Git or chat:
+
+| Service | Variable | Purpose |
 | --- | --- | --- |
-| Web | `NEXT_PUBLIC_DATA_CONTROLLER_NAME` | Actual person or organisation responsible for resident data |
+| Web | `NEXT_PUBLIC_DATA_CONTROLLER_NAME` | Actual operator identity |
 | Web | `NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL` | Public privacy contact |
-| API | `DATABASE_URL` | Isolated Neon Free database connection URL with TLS enabled |
-| API | `BOOTSTRAP_OWNER_EMAIL` | First owner's email |
-| API | `PUBLIC_WEB_URL` | Actual assigned HTTPS frontend address |
-| API | `CORS_ORIGINS` | JSON list containing the exact frontend origin |
-| API | `TRUSTED_HOSTS` | JSON list containing the API's actual external hostname |
+| API | `BOOTSTRAP_OWNER_EMAIL` | Owner address |
+| API | `PUBLIC_WEB_URL` | Assigned HTTPS frontend URL |
+| API | `CORS_ORIGINS` | JSON list containing that exact frontend origin |
+| API | `TRUSTED_HOSTS` | JSON list of the assigned API hostname |
 | API | `EMAIL_FROM` | Verified sender address |
-| API | `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Mail relay credentials supporting port 2525 |
+| API | `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Working SMTP relay credentials |
 
-Render generates the session secret and first owner's password. Retrieve the
-password securely in Render, sign in and rotate it. This value does not reset
-existing accounts on later starts.
+Render generates the session secret and bootstrap password. Retrieve the latter
+securely, sign in, then rotate it. Later starts do not reset existing passwords.
+Production rejects public demo accounts, memory persistence, missing verification
+and console-only email. Preserve those safeguards when configuring a preview.
 
-The browser uses `/api-proxy`; `API_PROXY_URL` references the API's actual
-`RENDER_EXTERNAL_URL`. Next.js forwards requests, cookies and CSRF headers there.
-Local development keeps its direct API URL when the proxy is not configured.
-Managed PostgreSQL URLs are normalized to the installed psycopg 3 driver.
+## Release checks
 
-## Release
+1. Verify the target account and workspace, free plans and unused database slot.
+2. Run `render blueprints validate render.yaml --output json` and the application
+   checks. Review the exact candidate before merging or creating live resources.
+3. Create the approved blueprint with automatic sync disabled. Record the actual
+   resource URLs and database expiry; configure the values above.
+4. Verify migrations and PostGIS readiness, owner login, CSRF, session continuity,
+   logout, role isolation, map assets and a synthetic report that survives restart.
+5. Verify actual verification/password-reset emails with an authorized test
+   recipient. Mocked tests do not prove provider delivery.
 
-1. Connect Neon and create an isolated **Free** Postgres 16 project near Frankfurt.
-2. Run `render blueprints validate render.yaml --output json` and the affected
-   web and API checks. Commit and push the deployment branch.
-3. Create the Blueprint from that branch with automatic sync disabled. Confirm
-   both plans are Free and no paid resources are included. Supply the actual
-   assigned hostnames, database URL, owner/privacy identity and mail settings.
-4. Verify both deploys reach `live`, then check login, privacy, health, database
-   readiness, owner access, session continuity, CSRF, logout, map assets and
-   account verification/password-reset emails.
-
-Deployment is incomplete until the live PostGIS and email journeys pass.
-Official-data, image-storage, routing and dispatch limitations documented in
-`PRODUCTION_READINESS.md` remain separate integrations.
-
-## Verification record
-
-Initial preparation passed 196 API tests (6 dedicated database tests skipped),
-web lint/typecheck/build, frontend smoke, and a real Chrome login/cookie/CSRF/
-logout check using an isolated local API. Repeat affected checks for the public
-API proxy configuration: Render platform validation, lint, production build,
-HTTPS rewrite/local-fallback assertions, and the Chrome login/cookie/CSRF/logout
-check all passed after the free-plan change. Test helpers were closed and their
-processes stopped. Live database and email checks need connected Free services;
-local test success does not establish their live availability.
+This release is incomplete until the required database and mail configuration
+exist and the live checks pass. Keep official-data and integration limitations
+visible in the demo.
