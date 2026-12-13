@@ -112,12 +112,13 @@ def test_bootstrap_owner_requires_both_email_and_password() -> None:
 
 
 def test_bootstrap_owner_password_must_meet_the_password_policy() -> None:
-    with pytest.raises(ValidationError, match="BOOTSTRAP_OWNER_PASSWORD"):
+    with pytest.raises(ValidationError, match="BOOTSTRAP_OWNER_PASSWORD") as error:
         Settings(
             _env_file=None,
             bootstrap_owner_email="mayor@tripoli.gov.lb",
             bootstrap_owner_password="short",
         )
+    assert "input_value" not in str(error.value)
 
 
 def test_refresh_threshold_must_be_shorter_than_the_session_lifetime() -> None:

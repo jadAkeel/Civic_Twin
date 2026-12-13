@@ -79,7 +79,7 @@ projects:
               - key: BOOTSTRAP_OWNER_EMAIL
                 sync: false
               - key: BOOTSTRAP_OWNER_PASSWORD
-                generateValue: true
+                sync: false
               - key: DOCS_ENABLED
                 value: 'false'
               - key: ALLOW_DEMO_USERS
