@@ -13,6 +13,14 @@ projects:
             ipAllowList: []
         services:
           - type: web
+            name: citymind-tripoli
+            runtime: static
+            rootDir: apps/demo
+            buildCommand: test -f index.html
+            staticPublishPath: .
+            autoDeployTrigger: 'off'
+
+          - type: web
             name: citymind-tripoli-web
             runtime: node
             region: frankfurt

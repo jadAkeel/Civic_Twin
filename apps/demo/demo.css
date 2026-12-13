@@ -1,7 +1,7 @@
 * { box-sizing: border-box }
 :root { color-scheme: dark; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #061a32; color: #f6fbff }
 body {
-  min-height: 100vh; min-height: 100svh; margin: 0 auto; width: min(88%, 1380px);
+  min-height: 100vh; min-height: 100svh; margin: 0; padding-inline: max(6%, (100% - 1380px) / 2);
   display: flex; flex-direction: column;
   background: radial-gradient(ellipse at 22% 47%, #103952 0%, transparent 55%);
 }
@@ -12,7 +12,7 @@ header { direction: ltr }
 .brand img { margin-right: .25em }
 .brand span, h1 span, .place { color: #54e2cc }
 .badge { border: 1px solid #3e6379; border-radius: 999px; padding: .38em 1em .52em; color: #c4dfe9; font-size: .92rem }
-main { flex: 1; display: grid; grid-template-columns: 44% 56%; align-items: center; padding: 2rem 0 3rem }
+main { flex: 1; display: grid; grid-template-columns: 44% 56%; align-items: center; padding: 1rem 0 2rem }
 p, h1 { margin: 0 }
 section { position: relative; z-index: 1 }
 .place { gap: .4em; font-size: 1.1rem; font-weight: 600 }
@@ -28,9 +28,12 @@ button { cursor: pointer; background: #54e2cc; color: #062139; border-radius: .6
 button:hover { background: #80f1de }
 button:focus-visible { outline: 3px solid white; outline-offset: 4px }
 .scene { direction: ltr; margin: 0 0 0 -7% }
-.scene img { display: block; width: 100%; height: auto }
+.scene img { display: block; width: 100%; height: auto; object-fit: contain }
 footer { border-top: 1px solid #2c475e; color: #a7c1d2; font-size: .9rem; line-height: 1.7 }
 footer span { font: .82rem monospace; letter-spacing: .08em }
+@media (min-width: 801px) {
+  .scene img { max-height: max(390px, 100svh - 232px) }
+}
 @media (max-width: 800px) {
   body { background: radial-gradient(ellipse at 50% 27%, #103952, transparent 49%) }
   header, footer { padding: 1rem 0 }
