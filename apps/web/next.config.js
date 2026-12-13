@@ -50,14 +50,6 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
-      // Only the public readiness response is readable by the static demo page.
-      {
-        source: "/api-proxy/ready",
-        headers: [
-          { key: "Access-Control-Allow-Origin", value: "https://citymind-tripoli.onrender.com" },
-          { key: "Cache-Control", value: "no-store" },
-        ],
-      },
       {
         source: "/vendor/maplibre/:version/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],

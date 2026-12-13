@@ -1,0 +1,51 @@
+* { box-sizing: border-box }
+:root { color-scheme: dark; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #061a32; color: #f6fbff }
+body {
+  min-height: 100vh; min-height: 100svh; margin: 0 auto; width: min(88%, 1380px);
+  display: flex; flex-direction: column;
+  background: radial-gradient(ellipse at 22% 47%, #103952 0%, transparent 55%);
+}
+header, footer, .brand, .place { display: flex; align-items: center }
+header, footer { justify-content: space-between; gap: 1rem; padding: 1.6rem 0 }
+header { direction: ltr }
+.brand { font: 700 clamp(18px, 2vw, 25px)/1 Arial, sans-serif; letter-spacing: -.04em; gap: .22em }
+.brand img { margin-right: .25em }
+.brand span, h1 span, .place { color: #54e2cc }
+.badge { border: 1px solid #3e6379; border-radius: 999px; padding: .38em 1em .52em; color: #c4dfe9; font-size: .92rem }
+main { flex: 1; display: grid; grid-template-columns: 44% 56%; align-items: center; padding: 2rem 0 3rem }
+p, h1 { margin: 0 }
+section { position: relative; z-index: 1 }
+.place { gap: .4em; font-size: 1.1rem; font-weight: 600 }
+h1 { font-size: clamp(2.7rem, 4.7vw, 4.7rem); line-height: 1.38; margin: .32em 0 }
+.intro { font-size: clamp(1.05rem, 1.45vw, 1.32rem); color: #c6d8e6; max-width: 24em; line-height: 1.9 }
+.launch { margin-top: clamp(2rem, 6vh, 4rem); max-width: 28rem }
+#status { font-size: 1.15rem; font-weight: 650 }
+#detail, noscript { color: #b2cbdc; font-size: .96rem; line-height: 1.7; margin: .48rem 0 1.12rem }
+.track { background: #22465c; border-radius: 6px; overflow: hidden; height: 4px }
+.track::before { content: ""; background: linear-gradient(90deg, #1cbac1, #71ffe0); border-radius: 6px; display: block; width: 40%; height: 100%; animation: sweep 2s ease-in-out infinite alternate }
+@keyframes sweep { to { transform: translateX(-150%) } }
+button { cursor: pointer; background: #54e2cc; color: #062139; border-radius: .65rem; border: 0; font: inherit; font-weight: bold; padding: .8rem 1.6rem }
+button:hover { background: #80f1de }
+button:focus-visible { outline: 3px solid white; outline-offset: 4px }
+.scene { direction: ltr; margin: 0 0 0 -7% }
+.scene img { display: block; width: 100%; height: auto }
+footer { border-top: 1px solid #2c475e; color: #a7c1d2; font-size: .9rem; line-height: 1.7 }
+footer span { font: .82rem monospace; letter-spacing: .08em }
+@media (max-width: 800px) {
+  body { background: radial-gradient(ellipse at 50% 27%, #103952, transparent 49%) }
+  header, footer { padding: 1rem 0 }
+  .brand img { width: 38px; height: 38px }
+  .badge { font-size: .78rem; padding-inline: .7em }
+  main { display: flex; flex-direction: column-reverse; justify-content: center; padding: 0 0 2rem; text-align: center }
+  .scene { width: min(100%, 45svh, 380px); margin: -1rem auto -.5rem }
+  .place, footer span { display: none }
+  h1 { font-size: clamp(1.75rem, 6.7vw, 2.7rem); margin: .1em 0 .4em }
+  h1 br { display: none }
+  h1 span::before { content: " " }
+  .intro { font-size: 1rem; line-height: 1.75; max-width: 27rem }
+  .launch { margin: 1.6rem auto 0 }
+  #detail { font-size: .88rem; margin-bottom: .8rem }
+  footer { font-size: .8rem; text-align: center; justify-content: center }
+}
+@media (prefers-reduced-motion: reduce) { .track::before { width: 100%; animation: none } }
+@media (scripting: none) { .launch { display: none } }

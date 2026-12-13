@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061a32">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://citymind-tripoli-web.onrender.com https://citymind-tripoli-api.onrender.com; base-uri 'none'; form-action 'none'">
+  <title>CityMind Tripoli · طرابلس، لبنان</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand" dir="ltr"><img src="mark.svg" width="52" height="52" alt="">CityMind <span>Tripoli</span></div>
+    <span class="badge">نسخة تجريبية</span>
+  </header>
+  <main>
+    <section>
+      <p class="place"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>طرابلس، لبنان</p>
+      <h1>طرابلس،<br><span>على خريطة واحدة</span></h1>
+      <p class="intro">حدّد موقع المشكلة في حيّك، أرسل بلاغًا وتابع حالته. واستكشف كيف يمكن لمشاريع التخطيط أن تغيّر المدينة.</p>
+      <div class="launch">
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <p id="status">نجهّز المدينة لاستقبالك…</p>
+          <p id="detail">ستفتح المنصّة تلقائيًا. قد تستغرق الزيارة الأولى نحو دقيقة.</p>
+        </div>
+        <div class="track" aria-hidden="true"></div>
+        <button hidden type="button">إعادة المحاولة</button>
+      </div>
+      <noscript>فعّل JavaScript للتحقّق من جهوزية المنصّة وفتحها.</noscript>
+    </section>
+    <div class="scene" aria-hidden="true"><img src="tripoli.svg" width="800" height="640" alt=""></div>
+  </main>
+  <footer>
+    <p>البيانات تجريبية. لا تصل البلاغات إلى البلدية أو خدمات الطوارئ.</p>
+    <span dir="ltr">34.436° N &nbsp; · &nbsp; 35.836° E</span>
+  </footer>
+</body>
+</html>
