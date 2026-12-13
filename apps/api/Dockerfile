@@ -27,6 +27,7 @@ COPY --from=builder /opt/venv /opt/venv
 COPY apps/api/alembic.ini ./alembic.ini
 COPY apps/api/alembic ./alembic
 COPY apps/api/app ./app
+COPY apps/api/render-start.sh ./render-start.sh
 COPY data ./data
 COPY TRIPOLI_CITY_KNOWLEDGE.md ./TRIPOLI_CITY_KNOWLEDGE.md
 

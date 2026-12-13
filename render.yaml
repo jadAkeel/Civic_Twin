@@ -17,7 +17,7 @@ projects:
             runtime: node
             region: frankfurt
             plan: free
-            buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+            buildCommand: corepack pnpm install --frozen-lockfile && corepack pnpm build
             startCommand: corepack pnpm --filter @citymind/web exec next start --hostname 0.0.0.0 --port $PORT
             healthCheckPath: /login
             autoDeployTrigger: 'off'
@@ -46,12 +46,7 @@ projects:
             dockerfilePath: ./apps/api/Dockerfile
             dockerContext: .
             # Free services have no pre-deploy step; initialize before accepting traffic.
-            dockerCommand: >-
-              sh -c 'alembic upgrade head &&
-              python -m app.seed.load_seed --if-empty &&
-              exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
-              --proxy-headers --forwarded-allow-ips 127.0.0.1
-              --no-access-log --timeout-graceful-shutdown 20'
+            dockerCommand: /bin/sh /app/render-start.sh
             healthCheckPath: /ready
             autoDeployTrigger: 'off'
             envVars:
