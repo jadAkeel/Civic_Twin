@@ -59,7 +59,7 @@ timeout. The browser requires a fresh HTTP 200 JSON response identifying
 `citymind-tripoli-api` as ready. The only navigation target is the web
 service's fixed `/login` URL. A timeout, HTML response or unexpected redirect
 keeps the visitor on the welcome page. Checks stop after 20 attempts or two
-minutes. The visitor can then retry. There is no scheduled keep-alive.
+minutes. The visitor can then retry. The page makes no further background requests.
 
 If the static hostname changes, update the allowed origin in
 `apps/web/app/demo-ready/route.ts`. If a service URL changes, update both
@@ -100,7 +100,21 @@ instance. The HR Recruiter Assistant database is in a separate workspace.
   private-network requests to their database but cannot receive them.
 - SMTP ports 25, 465 and 587 are blocked. A working free SMTP relay on port 2525
   is required for verification and password-reset emails.
-- Do not add scheduled keep-alive traffic. The health workflow is manual.
+- During this preview the GitHub Actions `uptime` workflow checks
+  `/api-proxy/health` every six minutes from 06:03 to 23:57 Riyadh time
+  (03:03–20:57 UTC). One request reaches Next.js and FastAPI without a
+  database query. Night visitors can still start both services. GitHub can
+  delay or drop scheduled runs, so the welcome page remains necessary.
+- This window fits the partial December preview, not a full month. With
+  3.92 hours used at setup on 13 December, the remaining scheduled runtime
+  including idle tails leaves about 80 hours for other traffic. Recalculate
+  before extending. Running both for 18 hours every day for 31 days would
+  require 1,116 hours even before idle tails.
+- The schedule covers 13–31 December and 1–9 January. The job stops sending
+  scheduled requests at 15:13 UTC on 9 January 2027, before database expiry.
+  Remove the cron entries after the preview. Cron dates recur annually, but
+  the UTC cutoff prevents future requests. To pause earlier, disable the
+  `uptime` workflow in Actions.
 
 Sources: [Render free services](https://render.com/docs/free),
 [PostgreSQL extensions](https://render.com/docs/postgresql-extensions),

@@ -113,13 +113,11 @@ and the municipality's own policies before launch. When the text changes, bump
 
 ### Monitoring and alerting
 
-- **Uptime:** `.github/workflows/uptime.yml` probes `/health`, `/ready`, the web app
-  and certificate expiry every 10 minutes from GitHub's network. Set the
-  repository variables `CITYMIND_API_URL` and `CITYMIND_WEB_URL`; a failed run
-  notifies through GitHub. For SMS or on-call paging, also point an uptime
-  service (Better Stack, UptimeRobot) at `https://<api>/ready`, which returns 503
-  when the database, PostGIS or migrations are unhealthy. `scripts/uptime_check.sh`
-  runs the same checks from any cron.
+- **Uptime.** Set the repository variables `CITYMIND_API_URL` and
+  `CITYMIND_WEB_URL` to the two base URLs. The [preview schedule](RENDER_DEPLOYMENT.md#resources-and-limits)
+  checks API liveness and identity through the web proxy. Use **Run workflow** in
+  `uptime` with `health_only` unchecked to run `scripts/uptime_check.sh` for
+  liveness, database readiness, the web app and certificate expiry.
 - **Errors:** set `SENTRY_DSN` to send API exceptions and web crash reports to
   Sentry. Request bodies, cookies, auth/CSRF headers, query strings and client IPs
   are stripped before anything is sent. The web app's error screens report to

@@ -1,20 +1,51 @@
-# Manual deployment probe. Do not wake Free services through scheduled requests.
-# Set CITYMIND_API_URL and CITYMIND_WEB_URL repository variables before running.
 name: uptime
 
 on:
+  # UTC 03:03–20:57 = 06:03–23:57 in Riyadh. Cron has no year field.
+  schedule:
+    - cron: '3-59/6 3-20 13-31 12 *'
+    - cron: '3-59/6 3-20 1-9 1 *'
   workflow_dispatch:
+    inputs:
+      health_only:
+        description: Check API liveness through the web app, skipping database and TLS expiry checks
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  health:
+    if: (github.event_name == 'schedule' && vars.CITYMIND_WEB_URL != '') || inputs.health_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions: {}
+    steps:
+      - name: Check CityMind API through the web proxy
+        shell: bash
+        env:
+          WEB_URL: ${{ vars.CITYMIND_WEB_URL }}
+          SCHEDULED: ${{ github.event_name == 'schedule' }}
+        run: |
+          # Delayed runs must not wake the services overnight or after DB expiry.
+          now=$(date -u +%Y%m%d%H%M)
+          hour=${now:8:2}
+          if [[ "$SCHEDULED" == true ]] && (( now >= 202701091513 || 10#$hour < 3 || 10#$hour >= 21 )); then
+            echo "Outside the preview window. No request sent."
+            exit 0
+          fi
+          curl --silent --show-error --fail --max-time 100 --connect-timeout 10 \
+            --retry 3 --retry-delay 5 --retry-max-time 120 \
+            "${WEB_URL:?Set CITYMIND_WEB_URL}/api-proxy/health?probe=$GITHUB_RUN_ID" |
+            jq -se 'length == 1 and .[0].service == "citymind-tripoli-api" and .[0].status == "ok"'
+
   probe:
-    if: ${{ vars.CITYMIND_API_URL != '' && vars.CITYMIND_WEB_URL != '' }}
+    if: github.event_name == 'workflow_dispatch' && !inputs.health_only
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - name: Check API readiness and the web app
         env:
           CITYMIND_API_URL: ${{ vars.CITYMIND_API_URL }}
