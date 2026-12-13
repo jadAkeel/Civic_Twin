@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -23,6 +24,7 @@ from app.modules.assistant.router import router as assistant_router
 from app.modules.auth.router import router as auth_router
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.green_score.router import router as green_score_router
+from app.modules.health import preview
 from app.modules.health.router import router as health_router
 from app.modules.mobility.router import router as mobility_router
 from app.modules.predictions.router import router as predictions_router
@@ -49,9 +51,14 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             "demo_accounts_enabled: publicly documented demo passwords are active. "
             "Never run with ALLOW_DEMO_USERS=true outside local development."
         )
+    monitor = asyncio.create_task(preview.monitor()) if preview.enabled(settings.public_web_url) else None
     try:
         yield
     finally:
+        if monitor is not None:
+            monitor.cancel()
+            with suppress(asyncio.CancelledError):
+                await monitor
         dispose_engine()
         logger.info("api_stopped")
 
