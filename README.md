@@ -9,9 +9,13 @@ and developer documentation are in English.
 
 ## Demo status
 
-There is no verified public CityMind deployment yet. The Render blueprint is a
-deployment configuration, not a live demo. The project uses approximate,
-explicitly labeled Tripoli demo data and has no connection to official agencies.
+[Open CityMind Tripoli](https://citymind-tripoli.onrender.com/). The Arabic
+welcome page opens immediately while the app starts. After an idle period,
+sign-in can take over a minute to appear. Register with an email you can
+verify. Use fictional reports only.
+
+The demo uses approximate, labeled Tripoli data and has no connection to
+official agencies. The current free database expires on 9 January 2027.
 
 For a local walkthrough, use the demo accounts below. For the free hosting plan
 and its expiry limits, see [Render deployment](docs/RENDER_DEPLOYMENT.md).
