@@ -1,4 +1,4 @@
-"""Temporary daytime liveness checks for the single-worker CityMind Render preview."""
+"""Temporary round-the-clock liveness checks for the single-worker CityMind Render preview."""
 
 import asyncio
 import logging
@@ -21,7 +21,7 @@ def enabled(web_url: str | None) -> bool:
 
 
 def in_window(now: datetime) -> bool:
-    return now < EXPIRES and 3 <= now.hour < 21  # UTC, 06:00–00:00 in Riyadh
+    return now < EXPIRES
 
 
 def check_proxy() -> None:
@@ -39,7 +39,7 @@ def check_proxy() -> None:
 
 async def monitor() -> None:
     # Never block startup or the event loop. A sleeping service still needs an
-    # external request (Actions or a visitor) to start in the morning.
+    # external request (Actions or a visitor) to start.
     await asyncio.sleep(60)
     while (now := datetime.now(UTC)) < EXPIRES:
         if in_window(now):

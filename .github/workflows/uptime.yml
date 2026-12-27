@@ -1,10 +1,10 @@
 name: uptime
 
 on:
-  # UTC 03:03–20:57 = 06:03–23:57 in Riyadh. Cron has no year field.
+  # All day, every day of the preview. Cron has no year field.
   schedule:
-    - cron: '3-59/6 3-20 13-31 12 *'
-    - cron: '3-59/6 3-20 1-9 1 *'
+    - cron: '3-59/6 * 13-31 12 *'
+    - cron: '3-59/6 * 1-9 1 *'
   workflow_dispatch:
     inputs:
       health_only:
@@ -28,10 +28,9 @@ jobs:
           WEB_URL: ${{ vars.CITYMIND_WEB_URL }}
           SCHEDULED: ${{ github.event_name == 'schedule' }}
         run: |
-          # Delayed runs must not wake the services overnight or after DB expiry.
+          # Delayed runs must not wake the services after DB expiry.
           now=$(date -u +%Y%m%d%H%M)
-          hour=${now:8:2}
-          if [[ "$SCHEDULED" == true ]] && (( now >= 202701091513 || 10#$hour < 3 || 10#$hour >= 21 )); then
+          if [[ "$SCHEDULED" == true ]] && (( now >= 202701091513 )); then
             echo "Outside the preview window. No request sent."
             exit 0
           fi

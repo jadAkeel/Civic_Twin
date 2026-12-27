@@ -16,28 +16,27 @@ def test_probes_are_limited_to_the_deployed_pair(monkeypatch):
     assert not preview.enabled(url)
 
 
-def test_riyadh_hours_and_expiry():
-    assert not preview.in_window(datetime(2026, 12, 31, 2, 59, tzinfo=UTC))
-    assert preview.in_window(datetime(2026, 12, 31, 3, tzinfo=UTC))
-    assert preview.in_window(datetime(2026, 12, 31, 20, 59, tzinfo=UTC))
-    assert not preview.in_window(datetime(2026, 12, 31, 21, tzinfo=UTC))
+def test_runs_all_day_until_expiry():
+    assert preview.in_window(datetime(2026, 12, 31, 1, tzinfo=UTC))
+    assert preview.in_window(datetime(2026, 12, 31, 12, tzinfo=UTC))
+    assert preview.in_window(datetime(2026, 12, 31, 23, 59, tzinfo=UTC))
     assert preview.in_window(datetime(2027, 1, 9, 15, 12, tzinfo=UTC))
     assert not preview.in_window(preview.EXPIRES)
     assert not preview.in_window(datetime(2027, 12, 31, 12, tzinfo=UTC))
 
 
-def test_monitor_skips_nights_and_recovers_from_timeout(monkeypatch):
+def test_monitor_runs_overnight_and_recovers_from_timeout(monkeypatch):
     times = [
-        datetime(2026, 12, 31, hour, tzinfo=UTC) for hour in (1, 3, 4, 21)
+        datetime(2026, 12, 31, hour, tzinfo=UTC) for hour in (1, 4, 23)
     ] + [preview.EXPIRES]
     clock = Mock()
     clock.now.side_effect = times
     monkeypatch.setattr(preview, "datetime", clock)
     with patch.object(asyncio, "sleep", AsyncMock()), patch.object(
-        asyncio, "to_thread", AsyncMock(side_effect=[TimeoutError, None])
+        asyncio, "to_thread", AsyncMock(side_effect=[TimeoutError, None, None])
     ) as requests:
         asyncio.run(preview.monitor())
-        assert requests.await_count == 2
+        assert requests.await_count == 3
         requests.assert_awaited_with(preview.check_proxy)
 
 

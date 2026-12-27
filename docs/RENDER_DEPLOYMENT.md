@@ -101,20 +101,17 @@ instance. The HR Recruiter Assistant database is in a separate workspace.
 - SMTP ports 25, 465 and 587 are blocked. A working free SMTP relay on port 2525
   is required for verification and password-reset emails.
 - During this preview the GitHub Actions `uptime` workflow checks
-  `/api-proxy/health` every six minutes from 06:03 to 23:57 Riyadh time
-  (03:03–20:57 UTC). One request reaches Next.js and FastAPI without a
+  `/api-proxy/health` every six minutes, day and night. One request reaches Next.js and FastAPI without a
   database query. GitHub can delay or drop scheduled runs. Once a visitor
   or GitHub wakes the API, its single worker also checks the same web proxy
-  after one minute and then every six minutes during the Riyadh window.
-  The first request of the day can still require the welcome page.
+  after one minute and then every six minutes, so both stay awake overnight.
+  The first request after an unexpected sleep can still require the welcome page.
 - The in-process check runs only for this Render API hostname paired with
   the deployed CityMind web URL. It stops on API shutdown or database expiry.
-  An overnight visitor can still wake the services normally.
-- This window fits the partial December preview, not a full month. With
-  3.92 hours used at setup on 13 December, the remaining scheduled runtime
-  including idle tails leaves about 80 hours for other traffic. Recalculate
-  before extending. Running both for 18 hours every day for 31 days would
-  require 1,116 hours even before idle tails.
+- Running both services all day uses 48 of the 750 shared free hours daily.
+  From 27 December that adds about 210 hours to an estimated 320 already used
+  in December, and about 430 hours in January before the 9 January expiry. A
+  full month needs 1,488 hours, so recalculate before extending.
 - The schedule covers 13–31 December and 1–9 January. The job stops sending
   scheduled requests at 15:13 UTC on 9 January 2027, before database expiry.
   Remove the cron entries after the preview. Cron dates recur annually, but
